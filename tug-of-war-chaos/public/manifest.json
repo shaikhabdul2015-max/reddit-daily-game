@@ -1,0 +1,9 @@
+{
+  "name": "Subreddit Tug-of-War: Cosmic Orbit",
+  "short_name": "TugOfWar",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "orientation": "portrait"
+}

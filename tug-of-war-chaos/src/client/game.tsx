@@ -306,7 +306,7 @@ export const Game: React.FC = () => {
     
 
       {gpMsg && <div style={{position:'fixed',top:88,left:'50%',transform:'translateX(-50%)',background:'#0f172a',color:'#fde047',padding:'7px 14px',borderRadius:12,fontSize:12,fontWeight:900,border:'1px solid #facc15',zIndex:999}}>{gpMsg}</div>}
-      <div style={{position:'fixed',top:68,left:'50%',transform:'translateX(-50%)',display:'flex',gap:5,zIndex:9999}}>
+      <div style={{marginTop:10,position:'fixed',top:68,left:'50%',transform:'translateX(-50%)',display:'flex',gap:5,zIndex:9999}}>
         <button onClick={() => notifyGP('DAILY ORBIT ACTIVE! Win for +15 Gems!')} style={{padding:'4px 7px',borderRadius:8,background:'#1e293b',color:'#fde047',fontWeight:800,fontSize:10,border:'1px solid #facc15'}}>DAILY</button>
         <button onClick={() => { const n = ['CYAN','GOLD','RUBY']; const nx = (gpSkin+1)%3; setGpSkin(nx); notifyGP('Skin: ' + n[nx]); }} style={{padding:'4px 7px',borderRadius:8,background:'#1e293b',color:'#38bdf8',fontWeight:800,fontSize:10,border:'1px solid #38bdf8'}}>SKIN</button>
         <button onClick={() => { const code = 'ORBIT-' + Math.floor(100+Math.random()*899); notifyGP('Custom [' + code + '] Built!'); pullRope(5); }} style={{padding:'4px 7px',borderRadius:8,background:'#1e293b',color:'#c084fc',fontWeight:800,fontSize:10,border:'1px solid #a855f7'}}>BUILD</button>

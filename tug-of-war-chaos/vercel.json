@@ -1,0 +1,4 @@
+{
+  "buildCommand": "npm run build && cp dist/client/game.html dist/client/index.html",
+  "outputDirectory": "dist/client"
+}

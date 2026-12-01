@@ -1,3 +1,45 @@
+function triggerHaptic(p = 20) {
+  try { if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(p); } catch {}
+}
+async function shareBattleCard(team, stars, gems, streak, solarPct, voidPct) {
+  triggerHaptic();
+  const canvas = document.createElement('canvas');
+  canvas.width = 720; canvas.height = 420;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const grad = ctx.createLinearGradient(0, 0, 720, 420);
+  grad.addColorStop(0, '#090d16');
+  grad.addColorStop(1, team === 'VOID' ? '#2e1065' : '#451a03');
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, 720, 420);
+  ctx.strokeStyle = team === 'VOID' ? '#a855f7' : '#f59e0b';
+  ctx.lineWidth = 6; ctx.strokeRect(14, 14, 692, 392);
+  ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 18px sans-serif';
+  ctx.fillText('SUBREDDIT TUG-OF-WAR · LIVE BATTLE CARD', 40, 56);
+  ctx.fillStyle = team === 'VOID' ? '#c084fc' : '#fbbf24';
+  ctx.font = '900 44px sans-serif';
+  ctx.fillText('TEAM ' + team + ' COMMANDER', 40, 118);
+  ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 28px sans-serif';
+  ctx.fillText('★ ' + stars + ' Stars    💎 ' + gems + ' Gems    🔥 ' + streak + ' Streak', 40, 182);
+  ctx.fillStyle = '#1e293b'; ctx.fillRect(40, 230, 640, 34);
+  const sw = Math.max(40, Math.min(600, Math.round((solarPct / 100) * 640)));
+  ctx.fillStyle = '#f59e0b'; ctx.fillRect(40, 230, sw, 34);
+  ctx.fillStyle = '#9333ea'; ctx.fillRect(40 + sw, 230, 640 - sw, 34);
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 18px sans-serif';
+  ctx.fillText('SOLAR ' + solarPct + '%', 52, 253);
+  ctx.fillText('VOID ' + voidPct + '%', 575, 253);
+  ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 22px sans-serif';
+  ctx.fillText('Play Live: reddit-daily-game.vercel.app', 40, 355);
+  canvas.toBlob(async (blob) => {
+    if (!blob) return;
+    const file = new File([blob], 'battle-card.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ title: 'Subreddit Tug-of-War', text: 'Fighting for TEAM ' + team + '!', files: [file] }); return; } catch {}
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'battle-card.png'; a.click();
+    URL.revokeObjectURL(url);
+  }, 'image/png');
+}
 const __voiceBufs: AudioBuffer[] = [];
 if (typeof window !== 'undefined') {
   setTimeout(() => {
@@ -311,7 +353,7 @@ export const Game: React.FC = () => {
         <button onClick={() => { const n = ['CYAN','GOLD','RUBY']; const nx = (gpSkin+1)%3; setGpSkin(nx); notifyGP('Skin: ' + n[nx]); }} style={{padding:'4px 7px',borderRadius:8,background:'#1e293b',color:'#38bdf8',fontWeight:800,fontSize:10,border:'1px solid #38bdf8'}}>SKIN</button>
         <button onClick={() => { const code = 'ORBIT-' + Math.floor(100+Math.random()*899); notifyGP('Custom [' + code + '] Built!'); pullRope(5); }} style={{padding:'4px 7px',borderRadius:8,background:'#1e293b',color:'#c084fc',fontWeight:800,fontSize:10,border:'1px solid #a855f7'}}>BUILD</button>
         <button onClick={() => { setGpGhost(!gpGhost); notifyGP(!gpGhost ? 'Ghost ON' : 'Ghost OFF'); }} style={{padding:'4px 7px',borderRadius:8,background:gpGhost?'#0284c7':'#1e293b',color:'#fff',fontWeight:800,fontSize:10,border:'1px solid #38bdf8'}}>GHOST</button>
-        <button onClick={() => notifyGP('Challenge Copied for Reddit Comments!')} style={{padding:'4px 7px',borderRadius:8,background:'#16a34a',color:'#fff',fontWeight:800,fontSize:10,border:'1px solid #4ade80'}}>FLEX</button>
+        <button onClick={() => { notifyGP('Generating Battle Card...'); shareBattleCard(gpTeam, stars, gems, streak, gpScore.solar, gpScore.void); }} style={{padding:'4px 7px',borderRadius:8,background:'#16a34a',color:'#fff',fontWeight:800,fontSize:10,border:'1px solid #4ade80'}}>FLEX</button>
       </div>
       
       <div style={{position:"fixed",top:114,left:"50%",transform:"translateX(-50%)",display:"flex",gap:8,zIndex:9998}}>

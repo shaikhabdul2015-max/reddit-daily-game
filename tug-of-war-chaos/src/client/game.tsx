@@ -306,7 +306,7 @@ export const Game: React.FC = () => {
     
 
       {gpMsg && <div style={{position:'fixed',top:88,left:'50%',transform:'translateX(-50%)',background:'#0f172a',color:'#fde047',padding:'7px 14px',borderRadius:12,fontSize:12,fontWeight:900,border:'1px solid #facc15',zIndex:999}}>{gpMsg}</div>}
-      <div style={{position:'fixed',top:58,left:'50%',transform:'translateX(-50%)',display:'flex',gap:5,zIndex:9999}}>
+      <div style={{position:'fixed',top:68,left:'50%',transform:'translateX(-50%)',display:'flex',gap:5,zIndex:9999}}>
         <button onClick={() => notifyGP('DAILY ORBIT ACTIVE! Win for +15 Gems!')} style={{padding:'4px 7px',borderRadius:8,background:'#1e293b',color:'#fde047',fontWeight:800,fontSize:10,border:'1px solid #facc15'}}>DAILY</button>
         <button onClick={() => { const n = ['CYAN','GOLD','RUBY']; const nx = (gpSkin+1)%3; setGpSkin(nx); notifyGP('Skin: ' + n[nx]); }} style={{padding:'4px 7px',borderRadius:8,background:'#1e293b',color:'#38bdf8',fontWeight:800,fontSize:10,border:'1px solid #38bdf8'}}>SKIN</button>
         <button onClick={() => { const code = 'ORBIT-' + Math.floor(100+Math.random()*899); notifyGP('Custom [' + code + '] Built!'); pullRope(5); }} style={{padding:'4px 7px',borderRadius:8,background:'#1e293b',color:'#c084fc',fontWeight:800,fontSize:10,border:'1px solid #a855f7'}}>BUILD</button>
@@ -319,7 +319,7 @@ export const Game: React.FC = () => {
         <button onClick={() => { const tmp = (lvlIdx + 1) % 21; resetLevel(tmp); setTimeout(() => resetLevel(lvlIdx), 10); if (typeof sRef !== "undefined" && sRef.current) { sRef.current.status = "aiming"; } if (typeof activeLvl !== "undefined" && activeLvl._origGoal) { activeLvl.goal.x = activeLvl._origGoal.x; activeLvl.goal.y = activeLvl._origGoal.y; activeLvl.goal.r = activeLvl._origGoal.r; } notifyGP('New Ball Ready! Drag to Shoot'); }} style={{padding:"5px 10px",borderRadius:10,background:"#0284c7",color:"#fff",fontWeight:900,fontSize:11,border:"1px solid #38bdf8"}}>NEW BALL</button>
       </div>
 
-      {gpGhost && <div style={{position:'fixed',top:124,right:14,background:'rgba(2,132,199,0.25)',color:'#7dd3fc',padding:'2px 8px',borderRadius:8,fontSize:10,fontWeight:800,zIndex:980}}>#1 GHOST ACTIVE</div>}
+      {gpGhost && <div style={{position:'fixed',top:138,right:14,background:'rgba(2,132,199,0.25)',color:'#7dd3fc',padding:'2px 8px',borderRadius:8,fontSize:10,fontWeight:800,zIndex:980}}>#1 GHOST ACTIVE</div>}
       <div style={{width:342,margin:"6px auto 0 auto",background:"#0f172a",border:"1px solid #f59e0b",borderRadius:12,padding:"6px 10px",zIndex:9999}}>
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:4}}>
           <button onClick={() => { setGpTeam('solar'); pullRope(6); }} style={{background:gpTeam==='solar'?'#f59e0b':'#1e293b',color:gpTeam==='solar'?'#000':'#fbbf24',border:'1px solid #f59e0b',borderRadius:7,padding:'2px 7px',fontWeight:900,fontSize:10}}>SOLAR {gpSolarPct}%</button>

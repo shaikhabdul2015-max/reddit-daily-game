@@ -1,3 +1,50 @@
+
+let audioCtx: AudioContext | null = null;
+function playSpaceTone(type: 'launch' | 'win' | 'click') {
+  try {
+    if (typeof window === 'undefined') return;
+    if ((window as any).__tugMuted) return;
+    const Ctx = window.AudioContext || (window as any).webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === 'launch') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(260, now);
+      osc.frequency.exponentialRampToValueAtTime(680, now + 0.16);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.start(now);
+      osc.stop(now + 0.18);
+    } else if (type === 'win') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.08);
+      osc.frequency.setValueAtTime(783.99, now + 0.16);
+      osc.frequency.setValueAtTime(1046.5, now + 0.24);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+      osc.start(now);
+      osc.stop(now + 0.42);
+    } else {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(740, now);
+      osc.frequency.exponentialRampToValueAtTime(420, now + 0.06);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      osc.start(now);
+      osc.stop(now + 0.07);
+    }
+  } catch {}
+}
+
 if (typeof window !== "undefined" && "serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {})); }
 function triggerHaptic(p = 20) {
   try { if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(p); } catch {}
@@ -299,15 +346,15 @@ export const Game: React.FC = () => {
         <div style={{ display: 'flex', gap: '6px' }}>
           <button onClick={() => setModal(modal === 'shop' ? 'none' : 'shop')} style={{ padding: '5px 8px', borderRadius: '7px', border: 'none', background: '#1e293b', color: '#fff' }}>🚀</button>
           <button onClick={() => setModal(modal === 'rank' ? 'none' : 'rank')} style={{ padding: '5px 8px', borderRadius: '7px', border: 'none', background: '#1e293b', color: '#fff' }}>🏆</button>
-          <button onClick={() => { const next = modal === 'builder'|'levels' ? 'none' : 'builder'|'levels'; setModal(next); resetLevel(lvlIdx, next === 'builder'|'levels' ? customBodies : undefined); }} style={{ padding: '5px 8px', borderRadius: '7px', border: 'none', background: modal === 'builder'|'levels' ? '#0284c7' : '#1e293b', color: '#fff' }}>🛠️</button>
+          <button onClick={() => { playSpaceTone('click'); const next = modal === 'builder'|'levels' ? 'none' : 'builder'|'levels'; setModal(next); resetLevel(lvlIdx, next === 'builder'|'levels' ? customBodies : undefined); }} style={{ padding: '5px 8px', borderRadius: '7px', border: 'none', background: modal === 'builder'|'levels' ? '#0284c7' : '#1e293b', color: '#fff' }}>🛠️</button>
           <button onClick={() => setSound(!sound)} style={{ padding: '5px 8px', borderRadius: '7px', border: 'none', background: '#1e293b', color: '#fff' }}>{sound ? '🔊' : '🔇'}</button>
           <button onClick={() => resetLevel(lvlIdx, modal === 'builder'|'levels' ? customBodies : undefined)} style={{ padding: '5px 8px', borderRadius: '7px', border: 'none', background: '#1e293b', color: '#38bdf8' }}>↻</button>
         </div>
       </div>
 
       <div style={{ position: 'relative', width: '360px', height: '480px', borderRadius: '14px', overflow: 'hidden', border: '1px solid #1e293b' }}>
-        <canvas ref={canvasRef} width={360} height={480} onPointerDown={(e) => { try { const AC = (window as any).AudioContext || (window as any).webkitAudioContext; if (!(window as any).__gctx) (window as any).__gctx = new AC(); if ((window as any).__gctx.state === 'suspended') (window as any).__gctx.resume(); } catch {} onDown(e); }} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { state.current.dragStart = null; state.current.dragCurr = null; }} style={{ width: '100%', height: '100%', display: 'block', touchAction: 'none' }} />
-        {modal === 'builder'|'levels' && <div style={{ position: 'absolute', top: '8px', left: '8px', right: '8px', background: 'rgba(15,23,42,0.85)', padding: '6px 10px', borderRadius: '8px', fontSize: '11px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span>🛠️ Tap anywhere to add Planet</span><button onClick={() => { setCustomBodies([]); resetLevel(lvlIdx, []); }} style={{ background: '#ef4444', border: 'none', color: '#fff', borderRadius: '5px', padding: '2px 8px', fontSize: '11px' }}>Clear</button></div>}
+        <canvas ref={canvasRef} width={360} height={480} onPointerDown={(e) => { playSpaceTone('launch'); } as any} onMouseDown={(e) => { try { const AC = (window as any).AudioContext || (window as any).webkitAudioContext; if (!(window as any).__gctx) (window as any).__gctx = new AC(); if ((window as any).__gctx.state === 'suspended') (window as any).__gctx.resume(); } catch {} onDown(e); }} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { state.current.dragStart = null; state.current.dragCurr = null; }} style={{ width: '100%', height: '100%', display: 'block', touchAction: 'none' }} />
+        {modal === 'builder'|'levels' && <div style={{ position: 'absolute', top: '8px', left: '8px', right: '8px', background: 'rgba(15,23,42,0.85)', padding: '6px 10px', borderRadius: '8px', fontSize: '11px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span>🛠️ Tap anywhere to add Planet</span><button onClick={() => { playSpaceTone('click'); setCustomBodies([]); resetLevel(lvlIdx, []); }} style={{ background: '#ef4444', border: 'none', color: '#fff', borderRadius: '5px', padding: '2px 8px', fontSize: '11px' }}>Clear</button></div>}
         {modal==='levels'&&(<div style={{position:'absolute',inset:0,background:'rgba(9,13,22,0.95)',padding:'12px',display:'flex',flexDirection:'column',gap:'5px',overflowY:'auto',zIndex:20}}><div style={{fontSize:'15px',fontWeight:'bold',color:'#38bdf8',textAlign:'center'}}>🌌 SELECT LEVEL</div>{LEVELS.map((lv,i)=>(<button key={i} onClick={()=>{setModal('none');resetLevel(i);}} style={{display:'flex',justifyContent:'space-between',background:lvlIdx===i?'#0284c7':'#0f172a',color:'#fff',padding:'7px 10px',borderRadius:'7px',border:'1px solid #1e293b',fontWeight:'bold',fontSize:'12px'}}><span>{lv.name}</span><span>{lvlIdx===i?'▶':'Play'}</span></button>))}<button onClick={()=>setModal('none')} style={{padding:'7px',borderRadius:'7px',border:'none',background:'#1e293b',color:'#fff'}}>Close</button></div>)}{modal === 'shop' && (
           <div style={{ position: 'absolute', inset: 0, background: 'rgba(9,13,22,0.92)', padding: '16px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '8px' }}>
             <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#38bdf8', textAlign: 'center' }}>🚀 ORBIT SKINS (💎 {gems})</div>
@@ -315,7 +362,7 @@ export const Game: React.FC = () => {
               const owned = unlocked.includes(i);
               return <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#0f172a', padding: '10px', borderRadius: '10px', border: skinIdx === i ? '1px solid #22c55e' : '1px solid #1e293b' }}>
                 <span style={{ color: sk.stroke, fontWeight: 'bold' }}>● {sk.name}</span>
-                <button onClick={() => { if (owned) setSkinIdx(i); else if (gems >= sk.cost) { setGems(gems - sk.cost); setUnlocked([...unlocked, i]); setSkinIdx(i); } }} style={{ padding: '6px 12px', borderRadius: '8px', border: 'none', background: owned ? '#22c55e' : '#38bdf8', color: '#090d16', fontWeight: 'bold' }}>{skinIdx === i ? 'Equipped' : owned ? 'Select' : `💎 ${sk.cost}`}</button>
+                <button onClick={() => { playSpaceTone('click'); if (owned) setSkinIdx(i); else if (gems >= sk.cost) { setGems(gems - sk.cost); setUnlocked([...unlocked, i]); setSkinIdx(i); } }} style={{ padding: '6px 12px', borderRadius: '8px', border: 'none', background: owned ? '#22c55e' : '#38bdf8', color: '#090d16', fontWeight: 'bold' }}>{skinIdx === i ? 'Equipped' : owned ? 'Select' : `💎 ${sk.cost}`}</button>
               </div>;
             })}
             <button onClick={() => setModal('none')} style={{ marginTop: '8px', padding: '8px', borderRadius: '8px', border: 'none', background: '#1e293b', color: '#fff' }}>Close</button>
@@ -336,38 +383,38 @@ export const Game: React.FC = () => {
             <div style={{ fontSize: '14px', color: '#cbd5e1', marginBottom: '16px' }}>⭐ {stars} Stars • 💎 {gems} Gems • 🔥 {streak} Streak</div>
             {shareMsg && <div style={{ fontSize: '12px', color: '#38bdf8', marginBottom: '10px' }}>{shareMsg}</div>}
             <div style={{ display: 'flex', gap: '10px' }}>
-              {status === 'win' && <button onClick={() => { try { navigator.clipboard?.writeText(`🎯 Orbit Cleared! ⭐ ${stars} | 💎 ${gems} | 🔥 ${streak} Streak!`); } catch {} setShareMsg('✅ Score Copied for Reddit!'); }} style={{ padding: '10px 16px', borderRadius: '10px', border: '1px solid #38bdf8', background: '#0f172a', color: '#38bdf8', fontWeight: 'bold' }}>📋 Share</button>}
+              {status === 'win' && <button onClick={() => { playSpaceTone('click'); try { navigator.clipboard?.writeText(`🎯 Orbit Cleared! ⭐ ${stars} | 💎 ${gems} | 🔥 ${streak} Streak!`); } catch {} setShareMsg('✅ Score Copied for Reddit!'); }} style={{ padding: '10px 16px', borderRadius: '10px', border: '1px solid #38bdf8', background: '#0f172a', color: '#38bdf8', fontWeight: 'bold' }}>📋 Share</button>}
               <button onClick={() => resetLevel(status === 'win' ? lvlIdx + 1 : lvlIdx, modal === 'builder'|'levels' ? customBodies : undefined)} style={{ padding: '10px 22px', borderRadius: '10px', border: 'none', background: status === 'win' ? '#22c55e' : '#38bdf8', color: '#090d16', fontWeight: 'bold' }}>{status === 'win' ? 'Next Mission ➡️' : 'Try Again ↻'}</button>
             </div>
           </div>
         )}
       </div>
       <div style={{ width: '360px', display: 'flex', justifyContent: 'space-around', fontSize: '11px', color: '#94a3b8', marginTop: '6px' }}>
-        <button onClick={() => { if (!shieldOn && gems >= 5) { setGems(gems - 5); setShieldOn(true); playTone(sound, 600, "sine", 0.15); } }} style={{ background: shieldOn ? "#0284c7" : "#0f172a", color: "#38bdf8", border: "1px solid #1e293b", borderRadius: "6px", padding: "2px 7px", fontSize: "11px", fontWeight: "bold" }}>{shieldOn ? "🛡️ Active" : "🛡️ 5💎"}</button>
-        <button onClick={() => { if (!magnetOn && gems >= 5) { setGems(gems - 5); setMagnetOn(true); playTone(sound, 720, "sine", 0.15); } }} style={{ background: magnetOn ? "#7c3aed" : "#0f172a", color: "#e879f9", border: "1px solid #1e293b", borderRadius: "6px", padding: "2px 7px", fontSize: "11px", fontWeight: "bold" }}>{magnetOn ? "🧲 Active" : "🧲 5💎"}</button><span onClick={() => setModal('rank')} style={{ color: '#38bdf8', cursor: 'pointer' }}>🏆 Redis Rank</span><span onClick={() => { try { navigator.clipboard?.writeText(`🚀 Playing Tug-of-War Orbit! ⭐ ${stars}`); } catch {} }} style={{ color: '#facc15', cursor: 'pointer' }}>💬 Flex</span>
+        <button onClick={() => { playSpaceTone('click'); if (!shieldOn && gems >= 5) { setGems(gems - 5); setShieldOn(true); playTone(sound, 600, "sine", 0.15); } }} style={{ background: shieldOn ? "#0284c7" : "#0f172a", color: "#38bdf8", border: "1px solid #1e293b", borderRadius: "6px", padding: "2px 7px", fontSize: "11px", fontWeight: "bold" }}>{shieldOn ? "🛡️ Active" : "🛡️ 5💎"}</button>
+        <button onClick={() => { playSpaceTone('click'); if (!magnetOn && gems >= 5) { setGems(gems - 5); setMagnetOn(true); playTone(sound, 720, "sine", 0.15); } }} style={{ background: magnetOn ? "#7c3aed" : "#0f172a", color: "#e879f9", border: "1px solid #1e293b", borderRadius: "6px", padding: "2px 7px", fontSize: "11px", fontWeight: "bold" }}>{magnetOn ? "🧲 Active" : "🧲 5💎"}</button><span onClick={() => setModal('rank')} style={{ color: '#38bdf8', cursor: 'pointer' }}>🏆 Redis Rank</span><span onClick={() => { playSpaceTone('click'); try { navigator.clipboard?.writeText(`🚀 Playing Tug-of-War Orbit! ⭐ ${stars}`); } catch {} }} style={{ color: '#facc15', cursor: 'pointer' }}>💬 Flex</span>
       </div>
     
 
       {gpMsg && <div style={{padding:"3px 10px",fontSize:10,whiteSpace:"nowrap",position:'fixed',top:150,padding:"3px 10px",fontSize:10,left:'50%',transform:'translateX(-50%)',background:'#0f172a',color:'#fde047',padding:"3px 10px",borderRadius:12,fontSize:10,fontWeight:900,border:'1px solid #facc15',zIndex:999}}>{gpMsg}</div>}
       <div style={{marginTop:14,paddingTop:4,marginTop:10,position:'fixed',top:68,left:'50%',transform:'translateX(-50%)',display:'flex',gap:5,zIndex:9999}}>
         <button onClick={() => notifyGP('DAILY ORBIT ACTIVE! Win for +15 Gems!')} style={{padding:'4px 7px',borderRadius:8,background:'#1e293b',color:'#fde047',fontWeight:800,fontSize:10,border:'1px solid #facc15'}}>DAILY</button>
-        <button onClick={() => { const n = ['CYAN','GOLD','RUBY']; const nx = (gpSkin+1)%3; setGpSkin(nx); notifyGP('Skin: ' + n[nx]); }} style={{padding:'4px 7px',borderRadius:8,background:'#1e293b',color:'#38bdf8',fontWeight:800,fontSize:10,border:'1px solid #38bdf8'}}>SKIN</button>
-        <button onClick={() => { const code = 'ORBIT-' + Math.floor(100+Math.random()*899); notifyGP('Custom [' + code + '] Built!'); pullRope(5); }} style={{padding:'4px 7px',borderRadius:8,background:'#1e293b',color:'#c084fc',fontWeight:800,fontSize:10,border:'1px solid #a855f7'}}>BUILD</button>
-        <button onClick={() => { setGpGhost(!gpGhost); notifyGP(!gpGhost ? 'Ghost ON' : 'Ghost OFF'); }} style={{padding:'4px 7px',borderRadius:8,background:gpGhost?'#0284c7':'#1e293b',color:'#fff',fontWeight:800,fontSize:10,border:'1px solid #38bdf8'}}>GHOST</button>
-        <button onClick={() => { notifyGP('Generating Battle Card...'); shareBattleCard(gpTeam, stars, gems, streak, gpScore.solar, gpScore.void); }} style={{padding:'4px 7px',borderRadius:8,background:'#16a34a',color:'#fff',fontWeight:800,fontSize:10,border:'1px solid #4ade80'}}>FLEX</button>
+        <button onClick={() => { playSpaceTone('click'); const n = ['CYAN','GOLD','RUBY']; const nx = (gpSkin+1)%3; setGpSkin(nx); notifyGP('Skin: ' + n[nx]); }} style={{padding:'4px 7px',borderRadius:8,background:'#1e293b',color:'#38bdf8',fontWeight:800,fontSize:10,border:'1px solid #38bdf8'}}>SKIN</button>
+        <button onClick={() => { playSpaceTone('click'); const code = 'ORBIT-' + Math.floor(100+Math.random()*899); notifyGP('Custom [' + code + '] Built!'); pullRope(5); }} style={{padding:'4px 7px',borderRadius:8,background:'#1e293b',color:'#c084fc',fontWeight:800,fontSize:10,border:'1px solid #a855f7'}}>BUILD</button>
+        <button onClick={() => { playSpaceTone('click'); setGpGhost(!gpGhost); notifyGP(!gpGhost ? 'Ghost ON' : 'Ghost OFF'); }} style={{padding:'4px 7px',borderRadius:8,background:gpGhost?'#0284c7':'#1e293b',color:'#fff',fontWeight:800,fontSize:10,border:'1px solid #38bdf8'}}>GHOST</button>
+        <button onClick={() => { playSpaceTone('click'); notifyGP('Generating Battle Card...'); shareBattleCard(gpTeam, stars, gems, streak, gpScore.solar, gpScore.void); }} style={{padding:'4px 7px',borderRadius:8,background:'#16a34a',color:'#fff',fontWeight:800,fontSize:10,border:'1px solid #4ade80'}}>FLEX</button>
       </div>
       
       <div style={{position:"fixed",top:114,left:"50%",transform:"translateX(-50%)",display:"flex",gap:8,zIndex:9998}}>
-        <button onClick={() => { const nxt = (lvlIdx + 1) % 21; setLvlIdx(nxt); resetLevel(nxt); pullRope(10); }} style={{padding:"5px 12px",borderRadius:10,background:"linear-gradient(90deg,#f59e0b,#eab308)",color:"#000",fontWeight:900,fontSize:11,border:"none",boxShadow:"0 0 12px rgba(245,158,11,0.5)"}}>NEXT LEVEL ▶</button>
-        <button onClick={() => { const tmp = (lvlIdx + 1) % 21; resetLevel(tmp); setTimeout(() => resetLevel(lvlIdx), 10); if (typeof sRef !== "undefined" && sRef.current) { sRef.current.status = "aiming"; } if (typeof activeLvl !== "undefined" && activeLvl._origGoal) { activeLvl.goal.x = activeLvl._origGoal.x; activeLvl.goal.y = activeLvl._origGoal.y; activeLvl.goal.r = activeLvl._origGoal.r; } notifyGP('New Ball Ready! Drag to Shoot'); }} style={{padding:"5px 10px",borderRadius:10,background:"#0284c7",color:"#fff",fontWeight:900,fontSize:11,border:"1px solid #38bdf8"}}>NEW BALL</button>
+        <button onClick={() => { playSpaceTone('click'); const nxt = (lvlIdx + 1) % 21; setLvlIdx(nxt); resetLevel(nxt); pullRope(10); }} style={{padding:"5px 12px",borderRadius:10,background:"linear-gradient(90deg,#f59e0b,#eab308)",color:"#000",fontWeight:900,fontSize:11,border:"none",boxShadow:"0 0 12px rgba(245,158,11,0.5)"}}>NEXT LEVEL ▶</button>
+        <button onClick={() => { playSpaceTone('click'); const tmp = (lvlIdx + 1) % 21; resetLevel(tmp); setTimeout(() => resetLevel(lvlIdx), 10); if (typeof sRef !== "undefined" && sRef.current) { sRef.current.status = "aiming"; } if (typeof activeLvl !== "undefined" && activeLvl._origGoal) { activeLvl.goal.x = activeLvl._origGoal.x; activeLvl.goal.y = activeLvl._origGoal.y; activeLvl.goal.r = activeLvl._origGoal.r; } notifyGP('New Ball Ready! Drag to Shoot'); }} style={{padding:"5px 10px",borderRadius:10,background:"#0284c7",color:"#fff",fontWeight:900,fontSize:11,border:"1px solid #38bdf8"}}>NEW BALL</button>
       </div>
 
       {gpGhost && <div style={{position:"fixed",bottom:176,right:14,background:"rgba(15,23,42,0.92)",color:"#38bdf8",border:"1px solid rgba(56,189,248,0.4)",borderRadius:12,padding:"4px 10px",fontSize:11,fontWeight:700,zIndex:9999}}>#1 GHOST ACTIVE</div>}
       <div style={{width:342,margin:"6px auto 0 auto",background:"#0f172a",border:"1px solid #f59e0b",borderRadius:12,padding:"6px 10px",zIndex:9999}}>
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:4}}>
-          <button onClick={() => { setGpTeam('solar'); pullRope(6); }} style={{background:gpTeam==='solar'?'#f59e0b':'#1e293b',color:gpTeam==='solar'?'#000':'#fbbf24',border:'1px solid #f59e0b',borderRadius:7,padding:'2px 7px',fontWeight:900,fontSize:10}}>SOLAR {gpSolarPct}%</button>
+          <button onClick={() => { playSpaceTone('click'); setGpTeam('solar'); pullRope(6); }} style={{background:gpTeam==='solar'?'#f59e0b':'#1e293b',color:gpTeam==='solar'?'#000':'#fbbf24',border:'1px solid #f59e0b',borderRadius:7,padding:'2px 7px',fontWeight:900,fontSize:10}}>SOLAR {gpSolarPct}%</button>
           <span style={{color:'#e2e8f0',fontSize:9,fontWeight:900}}>SUBREDDIT TUG-OF-WAR</span>
-          <button onClick={() => { setGpTeam('void'); pullRope(6); }} style={{background:gpTeam==='void'?'#a855f7':'#1e293b',color:gpTeam==='void'?'#fff':'#c084fc',border:'1px solid #a855f7',borderRadius:7,padding:'2px 7px',fontWeight:900,fontSize:10}}>VOID {100-gpSolarPct}%</button>
+          <button onClick={() => { playSpaceTone('click'); setGpTeam('void'); pullRope(6); }} style={{background:gpTeam==='void'?'#a855f7':'#1e293b',color:gpTeam==='void'?'#fff':'#c084fc',border:'1px solid #a855f7',borderRadius:7,padding:'2px 7px',fontWeight:900,fontSize:10}}>VOID {100-gpSolarPct}%</button>
         </div>
         <div style={{width:'100%',height:8,background:'#7e22ce',borderRadius:6,overflow:'hidden'}}>
           <div style={{width:gpSolarPct+'%',height:'100%',background:'#f59e0b'}} />

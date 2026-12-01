@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+þimport { Hono } from 'hono';
 import { serve } from '@hono/node-server';
 import { createServer, getServerPort, reddit, redis } from '@devvit/web/server';
 

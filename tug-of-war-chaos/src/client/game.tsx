@@ -315,7 +315,7 @@ export const Game: React.FC = () => {
   const onDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch {} const p = getPos(e); if (state.current.status !== "aim") { resetLevel(lvlIdx, customBodies); }
     if (modal === 'builder'|'levels') { const nb = [...customBodies, { x: Math.round(p.x), y: Math.round(p.y), r: 22, m: 400, type: customBodies.length % 2 === 0 ? 'planet' : 'blackhole', col: customBodies.length % 2 === 0 ? '#06b6d4' : '#9333ea', ring: customBodies.length % 2 === 0 }]; setCustomBodies(nb); resetLevel(lvlIdx, nb); return; }
-    if (state.current.status !== 'aim') return;
+    state.current.status = 'aim';
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
     state.current.dragStart = p; state.current.dragCurr = p;
   };

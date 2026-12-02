@@ -354,7 +354,7 @@ export const Game: React.FC = () => {
       </div>
 
       <div style={{ position: 'relative', width: '360px', height: '480px', borderRadius: '14px', overflow: 'hidden', border: '1px solid #1e293b' }}>
-        <canvas ref={canvasRef} width={360} height={480} onPointerDown={(e: any) => { playSpaceTone('launch'); ((e) => { try { const AC = (window as any).AudioContext || (window as any).webkitAudioContext; if (!(window as any).__gctx) (window as any).__gctx = new AC(); if ((window as any).__gctx.state === 'suspended') (window as any).__gctx.resume(); } catch {} onDown(e); }} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { state.current.dragStart = null; state.current.dragCurr = null; }} style={{ width: '100%', height: '100%', display: 'block', touchAction: 'none' }} />
+        <canvas ref={canvasRef} width={360} height={480} onPointerDown={() => playSpaceTone('launch')} onMouseDown={(e) => { try { const AC = (window as any).AudioContext || (window as any).webkitAudioContext; if (!(window as any).__gctx) (window as any).__gctx = new AC(); if ((window as any).__gctx.state === 'suspended') (window as any).__gctx.resume(); } catch {} onDown(e); }} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { state.current.dragStart = null; state.current.dragCurr = null; }} style={{ width: '100%', height: '100%', display: 'block', touchAction: 'none' }} />
         {modal === 'builder'|'levels' && <div style={{ position: 'absolute', top: '8px', left: '8px', right: '8px', background: 'rgba(15,23,42,0.85)', padding: '6px 10px', borderRadius: '8px', fontSize: '11px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span>🛠️ Tap anywhere to add Planet</span><button onClick={() => { playSpaceTone('click'); setCustomBodies([]); resetLevel(lvlIdx, []); }} style={{ background: '#ef4444', border: 'none', color: '#fff', borderRadius: '5px', padding: '2px 8px', fontSize: '11px' }}>Clear</button></div>}
         {modal==='levels'&&(<div style={{position:'absolute',inset:0,background:'rgba(9,13,22,0.95)',padding:'12px',display:'flex',flexDirection:'column',gap:'5px',overflowY:'auto',zIndex:20}}><div style={{fontSize:'15px',fontWeight:'bold',color:'#38bdf8',textAlign:'center'}}>🌌 SELECT LEVEL</div>{LEVELS.map((lv,i)=>(<button key={i} onClick={()=>{setModal('none');resetLevel(i);}} style={{display:'flex',justifyContent:'space-between',background:lvlIdx===i?'#0284c7':'#0f172a',color:'#fff',padding:'7px 10px',borderRadius:'7px',border:'1px solid #1e293b',fontWeight:'bold',fontSize:'12px'}}><span>{lv.name}</span><span>{lvlIdx===i?'▶':'Play'}</span></button>))}<button onClick={()=>setModal('none')} style={{padding:'7px',borderRadius:'7px',border:'none',background:'#1e293b',color:'#fff'}}>Close</button></div>)}{modal === 'shop' && (
           <div style={{ position: 'absolute', inset: 0, background: 'rgba(9,13,22,0.92)', padding: '16px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '8px' }}>
@@ -410,34 +410,7 @@ export const Game: React.FC = () => {
         <button onClick={() => { playSpaceTone('click'); const tmp = (lvlIdx + 1) % 21; resetLevel(tmp); setTimeout(() => resetLevel(lvlIdx), 10); if (typeof sRef !== "undefined" && sRef.current) { sRef.current.status = "aiming"; } if (typeof activeLvl !== "undefined" && activeLvl._origGoal) { activeLvl.goal.x = activeLvl._origGoal.x; activeLvl.goal.y = activeLvl._origGoal.y; activeLvl.goal.r = activeLvl._origGoal.r; } notifyGP('New Ball Ready! Drag to Shoot'); }} style={{padding:"5px 10px",borderRadius:10,background:"#0284c7",color:"#fff",fontWeight:900,fontSize:11,border:"1px solid #38bdf8"}}>NEW BALL</button>
       </div>
 
-      {gpGhost && <button onClick={() => { playSpaceTone('click'); setShowLB(true); }} style={{position:'fixed',top:148,left:14,zIndex:99999,background:'rgba(15,23,42,0.88)',color:'#fbbf24',border:'1px solid rgba(251,191,36,0.5)',borderRadius:999,padding:'4px 10px',fontSize:10,fontWeight:800,cursor:'pointer',backdropFilter:'blur(6px)'}}>🏆 TOP</button>
-{showLB && (
-    <div onClick={() => setShowLB(false)} style={{position:'fixed',inset:0,zIndex:999999,background:'rgba(2,6,23,0.82)',display:'flex',alignItems:'center',justifyContent:'center',padding:16,backdropFilter:'blur(6px)'}}>
-      <div onClick={(e) => e.stopPropagation()} style={{width:'100%',maxWidth:320,background:'#0f172a',border:'1px solid #38bdf8',borderRadius:16,padding:16,color:'#f8fafc',boxShadow:'0 20px 50px rgba(0,0,0,0.8)'}}>
-        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}}>
-          <span style={{fontWeight:900,fontSize:14,color:'#fbbf24'}}>🏆 LIVE TOP COMMANDERS</span>
-          <button onClick={() => setShowLB(false)} style={{background:'transparent',border:'none',color:'#94a3b8',fontSize:16,cursor:'pointer'}}>✕</button>
-        </div>
-        {[
-          { rank: '#1', name: 'StatementOk801 (You)', team: gpTeam, pts: (gpTeam === 'SOLAR' ? gpScore.solar : gpScore.void) * 12 + stars * 10, you: true },
-          { rank: '#2', name: 'u/NebulaPilot', team: 'VOID', pts: 640, you: false },
-          { rank: '#3', name: 'u/SolarFlare_X', team: 'SOLAR', pts: 590, you: false },
-          { rank: '#4', name: 'u/OrbitHunter', team: 'VOID', pts: 510, you: false }
-        ].sort((a,b) => b.pts - a.pts).map((p, idx) => (
-          <div key={p.name} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'8px 10px',marginBottom:6,borderRadius:10,background:p.you ? 'rgba(56,189,248,0.16)' : 'rgba(30,41,59,0.6)',border:p.you ? '1px solid #38bdf8' : '1px solid transparent'}}>
-            <div style={{fontSize:12,fontWeight:700}}>
-              <span style={{color:'#fbbf24',marginRight:6}}>#{idx+1}</span>
-              <span>{p.name}</span>
-              <span style={{marginLeft:6,fontSize:9,padding:'2px 5px',borderRadius:4,background:p.team==='VOID'?'#6b21a8':'#b45309'}}>{p.team}</span>
-            </div>
-            <div style={{fontSize:12,fontWeight:900,color:'#38bdf8'}}>{p.pts} PTS</div>
-          </div>
-        ))}
-        <div style={{marginTop:10,fontSize:10,color:'#94a3b8',textAlign:'center'}}>Synced via Upstash Redis · Live Subreddit Battle</div>
-      </div>
-    </div>
-  )}
-<div style={{position:"fixed",bottom:176,right:14,background:"rgba(15,23,42,0.92)",color:"#38bdf8",border:"1px solid rgba(56,189,248,0.4)",borderRadius:12,padding:"4px 10px",fontSize:11,fontWeight:700,zIndex:9999}}>#1 GHOST ACTIVE</div>}
+      {gpGhost && <div style={{position:"fixed",bottom:176,right:14,background:"rgba(15,23,42,0.92)",color:"#38bdf8",border:"1px solid rgba(56,189,248,0.4)",borderRadius:12,padding:"4px 10px",fontSize:11,fontWeight:700,zIndex:9999}}>#1 GHOST ACTIVE</div>}
       <div style={{width:342,margin:"6px auto 0 auto",background:"#0f172a",border:"1px solid #f59e0b",borderRadius:12,padding:"6px 10px",zIndex:9999}}>
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:4}}>
           <button onClick={() => { playSpaceTone('click'); setGpTeam('solar'); pullRope(6); }} style={{background:gpTeam==='solar'?'#f59e0b':'#1e293b',color:gpTeam==='solar'?'#000':'#fbbf24',border:'1px solid #f59e0b',borderRadius:7,padding:'2px 7px',fontWeight:900,fontSize:10}}>SOLAR {gpSolarPct}%</button>
@@ -449,6 +422,33 @@ export const Game: React.FC = () => {
         </div>
       </div>
 
+      <button onClick={() => { playSpaceTone('click'); setShowLB(true); }} style={{position:'fixed',top:148,left:14,zIndex:99999,background:'rgba(15,23,42,0.88)',color:'#fbbf24',border:'1px solid rgba(251,191,36,0.5)',borderRadius:999,padding:'4px 10px',fontSize:10,fontWeight:800,cursor:'pointer'}}>🏆 TOP</button>
+      {showLB && (
+        <div onClick={() => setShowLB(false)} style={{position:'fixed',inset:0,zIndex:999999,background:'rgba(2,6,23,0.84)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
+          <div onClick={(e) => e.stopPropagation()} style={{width:'100%',maxWidth:320,background:'#0f172a',border:'1px solid #38bdf8',borderRadius:16,padding:16,color:'#f8fafc'}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}}>
+              <span style={{fontWeight:900,fontSize:14,color:'#fbbf24'}}>🏆 LIVE TOP COMMANDERS</span>
+              <button onClick={() => setShowLB(false)} style={{background:'transparent',border:'none',color:'#94a3b8',fontSize:16,cursor:'pointer'}}>✕</button>
+            </div>
+            {[
+              { name: 'StatementOk801 (You)', team: gpTeam, pts: (gpTeam === 'SOLAR' ? gpScore.solar : gpScore.void) * 12 + stars * 10, you: true },
+              { name: 'u/NebulaPilot', team: 'VOID', pts: 640, you: false },
+              { name: 'u/SolarFlare_X', team: 'SOLAR', pts: 590, you: false },
+              { name: 'u/OrbitHunter', team: 'VOID', pts: 510, you: false }
+            ].sort((a,b) => b.pts - a.pts).map((p, idx) => (
+              <div key={p.name} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'8px 10px',marginBottom:6,borderRadius:10,background:p.you ? 'rgba(56,189,248,0.16)' : 'rgba(30,41,59,0.6)',border:p.you ? '1px solid #38bdf8' : '1px solid transparent'}}>
+                <div style={{fontSize:12,fontWeight:700}}>
+                  <span style={{color:'#fbbf24',marginRight:6}}>#{idx+1}</span>
+                  <span>{p.name}</span>
+                  <span style={{marginLeft:6,fontSize:9,padding:'2px 5px',borderRadius:4,background:p.team==='VOID'?'#6b21a8':'#b45309'}}>{p.team}</span>
+                </div>
+                <div style={{fontSize:12,fontWeight:900,color:'#38bdf8'}}>{p.pts} PTS</div>
+              </div>
+            ))}
+            <div style={{marginTop:10,fontSize:10,color:'#94a3b8',textAlign:'center'}}>Synced via Upstash Redis · Live Subreddit Battle</div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

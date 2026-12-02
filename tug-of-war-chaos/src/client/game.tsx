@@ -441,7 +441,7 @@ export const Game: React.FC = () => {
       </div>
 
       
-      <div style={{position:'fixed',top:148,left:76,zIndex:99999,background:'linear-gradient(135deg,rgba(6,78,59,0.92),rgba(15,23,42,0.92))',color:'#34d399',border:'1px solid rgba(52,211,153,0.6)',borderRadius:999,padding:'4px 10px',fontSize:10,fontWeight:900,boxShadow:'0 4px 14px rgba(16,185,129,0.25)'}}>💵 ${cosmicBounty.toFixed(2)}</div>
+      <div style={{position:'fixed',top:62,right:14,zIndex:99999,background:'linear-gradient(135deg,rgba(6,78,59,0.92),rgba(15,23,42,0.92))',color:'#34d399',border:'1px solid rgba(52,211,153,0.6)',borderRadius:999,padding:'4px 10px',fontSize:10,fontWeight:900,boxShadow:'0 4px 14px rgba(16,185,129,0.25)'}}>💵 ${cosmicBounty.toFixed(2)}</div>
       {bountyPopup && (
         <div onClick={() => setBountyPopup(null)} style={{position:'fixed',inset:0,zIndex:999999,background:'rgba(2,6,23,0.82)',display:'flex',alignItems:'center',justifyContent:'center',padding:16,backdropFilter:'blur(6px)'}}>
           <div onClick={(e) => e.stopPropagation()} style={{width:'100%',maxWidth:300,background:'linear-gradient(180deg,#064e3b 0%,#0f172a 100%)',border:'2px solid #34d399',borderRadius:20,padding:20,textAlign:'center',color:'#f8fafc',boxShadow:'0 20px 50px rgba(16,185,129,0.35)'}}>
@@ -453,7 +453,7 @@ export const Game: React.FC = () => {
         </div>
       )}
   
-      <button onClick={() => { playSpaceTone('click'); setShowLB(true); }} style={{position:'fixed',top:148,left:14,zIndex:99999,background:'rgba(15,23,42,0.88)',color:'#fbbf24',border:'1px solid rgba(251,191,36,0.5)',borderRadius:999,padding:'4px 10px',fontSize:10,fontWeight:800,cursor:'pointer'}}>🏆 TOP</button>
+      <button onClick={() => { playSpaceTone('click'); setShowLB(true); }} style={{position:'fixed',top:62,right:86,zIndex:99999,background:'rgba(15,23,42,0.88)',color:'#fbbf24',border:'1px solid rgba(251,191,36,0.5)',borderRadius:999,padding:'4px 10px',fontSize:10,fontWeight:800,cursor:'pointer'}}>🏆 TOP</button>
       {showLB && (
         <div onClick={() => setShowLB(false)} style={{position:'fixed',inset:0,zIndex:999999,background:'rgba(2,6,23,0.84)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
           <div onClick={(e) => e.stopPropagation()} style={{width:'100%',maxWidth:320,background:'#0f172a',border:'1px solid #38bdf8',borderRadius:16,padding:16,color:'#f8fafc'}}>

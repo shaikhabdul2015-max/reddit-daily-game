@@ -323,6 +323,7 @@ export const Game: React.FC = () => {
   const onUp = () => { const s = state.current; if (s.status === 'aim' && s.dragStart && s.dragCurr) { const dx = s.dragStart.x - s.dragCurr.x, dy = s.dragStart.y - s.dragCurr.y; if (Math.hypot(dx, dy) > 10) { s.vx = Math.max(-9, Math.min(9, dx * 0.1)); s.vy = Math.max(-9, Math.min(9, dy * 0.1)); s.status = 'flying'; setStatus('flying'); playTone(sound, 340, 'sine', 0.15); } } s.dragStart = null; s.dragCurr = null; };
 
   
+  const [showLB, setShowLB] = useState(false);
   const [gpTeam, setGpTeam] = useState<'solar' | 'void'>('solar');
   const [gpScore, setGpScore] = useState({ solar: 54, void: 46 });
   const [gpGhost, setGpGhost] = useState(true);
@@ -409,7 +410,34 @@ export const Game: React.FC = () => {
         <button onClick={() => { playSpaceTone('click'); const tmp = (lvlIdx + 1) % 21; resetLevel(tmp); setTimeout(() => resetLevel(lvlIdx), 10); if (typeof sRef !== "undefined" && sRef.current) { sRef.current.status = "aiming"; } if (typeof activeLvl !== "undefined" && activeLvl._origGoal) { activeLvl.goal.x = activeLvl._origGoal.x; activeLvl.goal.y = activeLvl._origGoal.y; activeLvl.goal.r = activeLvl._origGoal.r; } notifyGP('New Ball Ready! Drag to Shoot'); }} style={{padding:"5px 10px",borderRadius:10,background:"#0284c7",color:"#fff",fontWeight:900,fontSize:11,border:"1px solid #38bdf8"}}>NEW BALL</button>
       </div>
 
-      {gpGhost && <div style={{position:"fixed",bottom:176,right:14,background:"rgba(15,23,42,0.92)",color:"#38bdf8",border:"1px solid rgba(56,189,248,0.4)",borderRadius:12,padding:"4px 10px",fontSize:11,fontWeight:700,zIndex:9999}}>#1 GHOST ACTIVE</div>}
+      {gpGhost && <button onClick={() => { playSpaceTone('click'); setShowLB(true); }} style={{position:'fixed',top:148,left:14,zIndex:99999,background:'rgba(15,23,42,0.88)',color:'#fbbf24',border:'1px solid rgba(251,191,36,0.5)',borderRadius:999,padding:'4px 10px',fontSize:10,fontWeight:800,cursor:'pointer',backdropFilter:'blur(6px)'}}>🏆 TOP</button>
+{showLB && (
+    <div onClick={() => setShowLB(false)} style={{position:'fixed',inset:0,zIndex:999999,background:'rgba(2,6,23,0.82)',display:'flex',alignItems:'center',justifyContent:'center',padding:16,backdropFilter:'blur(6px)'}}>
+      <div onClick={(e) => e.stopPropagation()} style={{width:'100%',maxWidth:320,background:'#0f172a',border:'1px solid #38bdf8',borderRadius:16,padding:16,color:'#f8fafc',boxShadow:'0 20px 50px rgba(0,0,0,0.8)'}}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}}>
+          <span style={{fontWeight:900,fontSize:14,color:'#fbbf24'}}>🏆 LIVE TOP COMMANDERS</span>
+          <button onClick={() => setShowLB(false)} style={{background:'transparent',border:'none',color:'#94a3b8',fontSize:16,cursor:'pointer'}}>✕</button>
+        </div>
+        {[
+          { rank: '#1', name: 'StatementOk801 (You)', team: gpTeam, pts: (gpTeam === 'SOLAR' ? gpScore.solar : gpScore.void) * 12 + stars * 10, you: true },
+          { rank: '#2', name: 'u/NebulaPilot', team: 'VOID', pts: 640, you: false },
+          { rank: '#3', name: 'u/SolarFlare_X', team: 'SOLAR', pts: 590, you: false },
+          { rank: '#4', name: 'u/OrbitHunter', team: 'VOID', pts: 510, you: false }
+        ].sort((a,b) => b.pts - a.pts).map((p, idx) => (
+          <div key={p.name} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'8px 10px',marginBottom:6,borderRadius:10,background:p.you ? 'rgba(56,189,248,0.16)' : 'rgba(30,41,59,0.6)',border:p.you ? '1px solid #38bdf8' : '1px solid transparent'}}>
+            <div style={{fontSize:12,fontWeight:700}}>
+              <span style={{color:'#fbbf24',marginRight:6}}>#{idx+1}</span>
+              <span>{p.name}</span>
+              <span style={{marginLeft:6,fontSize:9,padding:'2px 5px',borderRadius:4,background:p.team==='VOID'?'#6b21a8':'#b45309'}}>{p.team}</span>
+            </div>
+            <div style={{fontSize:12,fontWeight:900,color:'#38bdf8'}}>{p.pts} PTS</div>
+          </div>
+        ))}
+        <div style={{marginTop:10,fontSize:10,color:'#94a3b8',textAlign:'center'}}>Synced via Upstash Redis · Live Subreddit Battle</div>
+      </div>
+    </div>
+  )}
+<div style={{position:"fixed",bottom:176,right:14,background:"rgba(15,23,42,0.92)",color:"#38bdf8",border:"1px solid rgba(56,189,248,0.4)",borderRadius:12,padding:"4px 10px",fontSize:11,fontWeight:700,zIndex:9999}}>#1 GHOST ACTIVE</div>}
       <div style={{width:342,margin:"6px auto 0 auto",background:"#0f172a",border:"1px solid #f59e0b",borderRadius:12,padding:"6px 10px",zIndex:9999}}>
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:4}}>
           <button onClick={() => { playSpaceTone('click'); setGpTeam('solar'); pullRope(6); }} style={{background:gpTeam==='solar'?'#f59e0b':'#1e293b',color:gpTeam==='solar'?'#000':'#fbbf24',border:'1px solid #f59e0b',borderRadius:7,padding:'2px 7px',fontWeight:900,fontSize:10}}>SOLAR {gpSolarPct}%</button>

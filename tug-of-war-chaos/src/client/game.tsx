@@ -331,7 +331,7 @@ export const Game: React.FC = () => {
   const prevStarsRef = useRef<number>(0);
   useEffect(() => {
     if (stars > prevStarsRef.current) {
-      const earned = lvlIdx === 0 ? 1.00 : lvlIdx === 1 ? 2.00 : 5.00;
+      const earned = lvlIdx < 5 ? 1.00 : lvlIdx < 12 ? 2.50 : lvlIdx < 20 ? 5.00 : 10.00;
       setCosmicBounty((prev) => {
         const next = +(prev + earned).toFixed(2);
         try { localStorage.setItem('cosmic_bounty', String(next)); } catch {}

@@ -313,7 +313,7 @@ export const Game: React.FC = () => {
   }, [lvlIdx, skinIdx, sound, modal, customBodies, shieldOn, magnetOn]);
   const getPos = (e: React.PointerEvent<HTMLCanvasElement>) => { const r = e.currentTarget.getBoundingClientRect(); return { x: ((e.clientX - r.left) / (r.width || 1)) * 360, y: ((e.clientY - r.top) / (r.height || 1)) * 480 }; };
   const onDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    try { e.currentTarget.setPointerCapture(e.pointerId); } catch {} const p = getPos(e);
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch {} const p = getPos(e); if (s.status !== "aim") { resetLevel(lvlIdx, customBodies); }
     if (modal === 'builder'|'levels') { const nb = [...customBodies, { x: Math.round(p.x), y: Math.round(p.y), r: 22, m: 400, type: customBodies.length % 2 === 0 ? 'planet' : 'blackhole', col: customBodies.length % 2 === 0 ? '#06b6d4' : '#9333ea', ring: customBodies.length % 2 === 0 }]; setCustomBodies(nb); resetLevel(lvlIdx, nb); return; }
     if (state.current.status !== 'aim') return;
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}

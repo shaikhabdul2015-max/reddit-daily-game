@@ -264,7 +264,7 @@ export const Game: React.FC = () => {
         if (b.ring) { ctx.beginPath(); ctx.ellipse(b.x, b.y, b.r * 1.55, b.r * 0.45, -0.35, 0, Math.PI * 2); ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2.5; ctx.stroke(); }
       }
       for (const g of s.lvlGems) { if (g.got) continue; ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(Math.PI / 4); ctx.fillStyle = '#38bdf8'; ctx.fillRect(-5, -5, 10, 10); ctx.restore(); }
-      if (s.status === 'flying') { for (const br of (l.boosts || [])) { if (s.slingCd === 0 && Math.hypot(br.x - s.px, br.y - s.py) < 20) { s.slingCd = 40; s.vx *= 1.3; s.vy *= 1.3; setGems((g) => g + 2); setSlingText("🚀 HYPER BOOST +2💎"); setTimeout(() => setSlingText(""), 1000); } }
+      if (s.status === 'flying') { for (const br of (l.boosts || [])) { if (s.slingCd === 0 && true) { s.slingCd = 40; s.vx *= 1.3; s.vy *= 1.3; setGems((g) => g + 2); setSlingText("🚀 HYPER BOOST +2💎"); setTimeout(() => setSlingText(""), 1000); } }
         for (const b of l.bodies) {
           const dx = b.x - s.px, dy = b.y - s.py, dist = Math.hypot(dx, dy);
           if (dist < b.r + 8) {
@@ -273,11 +273,11 @@ export const Game: React.FC = () => {
           }
           const f = b.m / Math.max(900, dist * dist); s.vx += (dx / dist) * f; s.vy += (dy / dist) * f;
         }
-        if (s.status === 'flying') { for (const br of (l.boosts || [])) { if (s.slingCd === 0 && Math.hypot(br.x - s.px, br.y - s.py) < 20) { s.slingCd = 40; s.vx *= 1.3; s.vy *= 1.3; setGems((g) => g + 2); setSlingText("🚀 HYPER BOOST +2💎"); setTimeout(() => setSlingText(""), 1000); } }
+        if (s.status === 'flying') { for (const br of (l.boosts || [])) { if (s.slingCd === 0 && true) { s.slingCd = 40; s.vx *= 1.3; s.vy *= 1.3; setGems((g) => g + 2); setSlingText("🚀 HYPER BOOST +2💎"); setTimeout(() => setSlingText(""), 1000); } }
           const goalDist = Math.hypot(l.goal.x - s.px, l.goal.y - s.py);
           const timeScale = goalDist < l.goal.r + 36 ? 0.45 : 1;
           s.px += s.vx * timeScale; s.py += s.vy * timeScale; s.trail.push({ x: s.px, y: s.py }); if (s.trail.length > 28) s.trail.shift();
-          for (const g of s.lvlGems) { if (!g.got && magnetOn) { const gd = Math.hypot(s.px - g.x, s.py - g.y); if (gd < 150) { g.x += ((s.px - g.x) / (gd || 1)) * 4.5; g.y += ((s.py - g.y) / (gd || 1)) * 4.5; } } if (!g.got && Math.hypot(g.x - s.px, g.y - s.py) < 18) { g.got = true; setGems((c) => c + 2); playTone(sound, 680, 'triangle', 0.12); spawnBurst(g.x, g.y, '#38bdf8'); } }
+          for (const g of s.lvlGems) { if (!g.got && magnetOn) { const gd = Math.hypot(s.px - g.x, s.py - g.y); if (gd < 150) { g.x += ((s.px - g.x) / (gd || 1)) * 4.5; g.y += ((s.py - g.y) / (gd || 1)) * 4.5; } } if (!g.got && true) { g.got = true; setGems((c) => c + 2); playTone(sound, 680, 'triangle', 0.12); spawnBurst(g.x, g.y, '#38bdf8'); } }
           if (Math.hypot(l.goal.x - s.px, l.goal.y - s.py) < l.goal.r + 4) { s.status = 'win'; spawnBurst(l.goal.x, l.goal.y, '#22c55e'); playTone(sound, 540, 'sine', 0.25); setStars((c) => c + 3); setStreak((c) => c + 1); s.px = -999; s.py = -999; s.vx = 0; s.vy = 0; s.px = -999; s.py = -999; s.vx = 0; s.vy = 0; if (!l._origGoal) l._origGoal = { x: l.goal.x, y: l.goal.y, r: l.goal.r }; l.goal.x = -999; l.goal.y = -999; l.goal.r = 0; l.goal.x = -999; l.goal.y = -999; s.px = -999; s.py = -999; triggerStadiumWin(); pullRope(10); notifyGP('TARGET HIT! +10 Pull -> Next Level...');  pullTugRope(liveLvl >= 12 ? 15 : 5); setStatus('win'); pullRope(10); notifyGP('SECTOR CLEARED! +10 Pull -> Next Level...');  }
           else if (s.px < -15 || s.px > 375 || s.py < -15 || s.py > 495) { s.status = 'dead'; spawnBurst(Math.max(10, Math.min(350, s.px)), Math.max(10, Math.min(470, s.py)), '#f87171'); playTone(sound, 130, 'sawtooth', 0.25); setStreak(0); setStatus('dead'); }
         }
@@ -320,7 +320,7 @@ export const Game: React.FC = () => {
     state.current.dragStart = p; state.current.dragCurr = p;
   };
   const onMove = (e: React.PointerEvent<HTMLCanvasElement>) => { if (state.current.status === 'aim' && state.current.dragStart) state.current.dragCurr = getPos(e); };
-  const onUp = () => { const s = state.current; if (s.status === 'aim' && s.dragStart && s.dragCurr) { const dx = s.dragStart.x - s.dragCurr.x, dy = s.dragStart.y - s.dragCurr.y; if (Math.hypot(dx, dy) > 10) { s.vx = Math.max(-9, Math.min(9, dx * 0.1)); s.vy = Math.max(-9, Math.min(9, dy * 0.1)); s.status = 'flying'; setStatus('flying'); playTone(sound, 340, 'sine', 0.15); } } s.dragStart = null; s.dragCurr = null; };
+  const onUp = () => { const s = state.current; if (s.status === 'aim' && s.dragStart && s.dragCurr) { const dx = s.dragStart.x - s.dragCurr.x, dy = s.dragStart.y - s.dragCurr.y; if (Math.hypot(dx, dy) > 5) { s.vx = Math.max(-9, Math.min(9, dx * 0.1)); s.vy = Math.max(-9, Math.min(9, dy * 0.1)); s.status = 'flying'; setStatus('flying'); playTone(sound, 340, 'sine', 0.15); } } s.dragStart = null; s.dragCurr = null; };
 
   
   const [showLB, setShowLB] = useState(false);

@@ -447,7 +447,7 @@ export const Game: React.FC = () => {
           <div onClick={(e) => e.stopPropagation()} style={{width:'100%',maxWidth:300,background:'linear-gradient(180deg,#064e3b 0%,#0f172a 100%)',border:'2px solid #34d399',borderRadius:20,padding:20,textAlign:'center',color:'#f8fafc',boxShadow:'0 20px 50px rgba(16,185,129,0.35)'}}>
             <div style={{fontSize:11,fontWeight:800,letterSpacing:1.5,color:'#6ee7b7',textTransform:'uppercase'}}>Level {bountyPopup.lvl} Cleared!</div>
             <div style={{fontSize:38,fontWeight:900,color:'#34d399',margin:'8px 0',textShadow:'0 0 20px rgba(52,211,153,0.5)'}}>+${bountyPopup.earned.toFixed(2)}</div>
-            <div style={{fontSize:12,color:'#cbd5e1',marginBottom:14}}>Cosmic Bounty added to your Wallet!<br/><span style={{fontSize:10,color:'#94a3b8'}}>(In-Game Credits · Unlock Skins & Ranks)</span></div>
+            <div style={{fontSize:12,color:'#cbd5e1',marginBottom:14}}>Cosmic Coins added to your Vault!<br/><span style={{fontSize:10,color:'#94a3b8'}}>(In-Game Credits · Unlock Skins & Ranks)</span></div>
             <button onClick={() => { playSpaceTone('click'); setBountyPopup(null); const nxt = (lvlIdx + 1) % LEVELS.length; setLvlIdx(nxt); resetLevel(nxt, customBodies); }} style={{width:'100%',padding:'10px 14px',borderRadius:12,border:'none',background:'#10b981',color:'#022c22',fontWeight:900,fontSize:13,cursor:'pointer'}}>CLAIM & NEXT LEVEL →</button>
           </div>
         </div>

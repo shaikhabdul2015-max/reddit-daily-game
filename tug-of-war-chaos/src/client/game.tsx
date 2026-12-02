@@ -338,6 +338,8 @@ export const Game: React.FC = () => {
 
   
   const [showLB, setShowLB] = useState(false);
+  const [winStreak, setWinStreak] = useState<number>(0);
+  const [burstParticles, setBurstParticles] = useState<Array<{id:number,x:number,y:number,dx:number,dy:number,col:string}>>([]);
   const [cosmicBounty, setCosmicBounty] = useState<number>(() => {
     try { return parseFloat(localStorage.getItem('cosmic_bounty') || '0'); } catch { return 0; }
   });
@@ -345,7 +347,17 @@ export const Game: React.FC = () => {
   const prevStarsRef = useRef<number>(0);
   useEffect(() => {
     if (stars > prevStarsRef.current) {
-      const earned = lvlIdx < 5 ? 1.00 : lvlIdx < 12 ? 2.50 : lvlIdx < 20 ? 5.00 : 10.00;
+      const nextStreak = winStreak + 1;
+      setWinStreak(nextStreak);
+      const cols = ['#34d399', '#fbbf24', '#38bdf8', '#f472b6', '#a855f7'];
+      const parts = Array.from({ length: 28 }, (_, idx) => {
+        const ang = (Math.PI * 2 * idx) / 28;
+        const spd = 45 + (idx % 5) * 22;
+        return { id: Date.now() + idx, x: 50, y: 38, dx: Math.cos(ang) * spd, dy: Math.sin(ang) * spd, col: cols[idx % cols.length] };
+      });
+      setBurstParticles(parts);
+      setTimeout(() => setBurstParticles([]), 900);
+      const earned = (lvlIdx < 5 ? 1.00 : lvlIdx < 12 ? 2.50 : lvlIdx < 20 ? 5.00 : 10.00) * (nextStreak >= 3 ? 1.5 : 1);
       setCosmicBounty((prev) => {
         const next = +(prev + earned).toFixed(2);
         try { localStorage.setItem('cosmic_bounty', String(next)); } catch {}
@@ -456,12 +468,28 @@ export const Game: React.FC = () => {
 
       
       <div style={{position:'fixed',top:62,right:14,zIndex:99999,background:'linear-gradient(135deg,rgba(6,78,59,0.92),rgba(15,23,42,0.92))',color:'#34d399',border:'1px solid rgba(52,211,153,0.6)',borderRadius:999,padding:'4px 10px',fontSize:10,fontWeight:900,boxShadow:'0 4px 14px rgba(16,185,129,0.25)'}}>🪙 {Math.round(cosmicBounty * 100)}</div>
+      
+      {burstParticles.length > 0 && (
+        <div style={{position:'fixed',inset:0,pointerEvents:'none',zIndex:999998,overflow:'hidden'}}>
+          {burstParticles.map(p => (
+            <div key={p.id} style={{
+              position:'absolute', left: p.x + '%', top: p.y + '%',
+              width: 8, height: 8, borderRadius: '50%', background: p.col,
+              boxShadow: '0 0 12px ' + p.col,
+              transform: `translate(${p.dx}px, ${p.dy}px)`,
+              transition: 'transform 0.85s cubic-bezier(0.16,1,0.3,1), opacity 0.85s ease-out',
+              opacity: 0.95
+            }} />
+          ))}
+        </div>
+      )}
+  
       {bountyPopup && (
         <div onClick={() => setBountyPopup(null)} style={{position:'fixed',inset:0,zIndex:999999,background:'rgba(2,6,23,0.82)',display:'flex',alignItems:'center',justifyContent:'center',padding:16,backdropFilter:'blur(6px)'}}>
           <div onClick={(e) => e.stopPropagation()} style={{width:'100%',maxWidth:300,background:'linear-gradient(180deg,#064e3b 0%,#0f172a 100%)',border:'2px solid #34d399',borderRadius:20,padding:20,textAlign:'center',color:'#f8fafc',boxShadow:'0 20px 50px rgba(16,185,129,0.35)'}}>
             <div style={{fontSize:11,fontWeight:800,letterSpacing:1.5,color:'#6ee7b7',textTransform:'uppercase'}}>Level {bountyPopup.lvl} Cleared!</div>
             <div style={{fontSize:38,fontWeight:900,color:'#34d399',margin:'8px 0',textShadow:'0 0 20px rgba(52,211,153,0.5)'}}>🪙 +{Math.round(bountyPopup.earned * 100)} COINS</div>
-            <div style={{fontSize:12,color:'#cbd5e1',marginBottom:14}}>Cosmic Coins added to your Vault!<br/><span style={{fontSize:10,color:'#94a3b8'}}>(In-Game Credits · Unlock Skins & Ranks)</span></div>
+            <div style={{fontSize:12,color:'#cbd5e1',marginBottom:14}}>Cosmic Coins added to your Vault!{winStreak >= 2 && <span style={{display:'block',marginTop:4,color:'#fbbf24',fontWeight:900}}>🔥 {winStreak}x WIN STREAK BONUS ACTIVE!</span>}<br/><span style={{fontSize:10,color:'#94a3b8'}}>(In-Game Credits · Unlock Skins & Ranks)</span></div>
             <button onClick={() => { playSpaceTone('click'); setBountyPopup(null); const nxt = (lvlIdx + 1) % LEVELS.length; setLvlIdx(nxt); resetLevel(nxt, customBodies); }} style={{width:'100%',padding:'10px 14px',borderRadius:12,border:'none',background:'#10b981',color:'#022c22',fontWeight:900,fontSize:13,cursor:'pointer'}}>CLAIM & NEXT LEVEL →</button>
           </div>
         </div>

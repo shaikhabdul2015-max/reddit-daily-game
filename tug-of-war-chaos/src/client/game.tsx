@@ -388,7 +388,7 @@ export const Game: React.FC = () => {
         <canvas ref={canvasRef} width={360} height={480} onPointerDown={(e) => { playSpaceTone("launch"); onDown(e); }} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} style={{ width: "100%", height: "100%", display: "block", touchAction: "none", userSelect: "none", cursor: "crosshair" }} />
         {modal === 'builder'|'levels' && <div style={{ position: 'absolute', top: '8px', left: '8px', right: '8px', background: 'rgba(15,23,42,0.85)', padding: '6px 10px', borderRadius: '8px', fontSize: '11px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span>🛠️ Tap anywhere to add Planet</span><button onClick={() => { playSpaceTone('click'); setCustomBodies([]); resetLevel(lvlIdx, []); }} style={{ background: '#ef4444', border: 'none', color: '#fff', borderRadius: '5px', padding: '2px 8px', fontSize: '11px' }}>Clear</button></div>}
         {modal==='levels'&&(<div style={{position:'absolute',inset:0,background:'rgba(9,13,22,0.95)',padding:'12px',display:'flex',flexDirection:'column',gap:'5px',overflowY:'auto',zIndex:20}}><div style={{fontSize:'15px',fontWeight:'bold',color:'#38bdf8',textAlign:'center'}}>🌌 SELECT LEVEL</div>{LEVELS.map((lv, i) =>(<button key={i} onClick={()=>{setModal('none');resetLevel(i);}} style={{display:'flex',justifyContent:'space-between',background:lvlIdx===i?'#0284c7':'#0f172a',color:'#fff',padding:'7px 10px',borderRadius:'7px',border:'1px solid #1e293b',fontWeight:'bold',fontSize:'12px'}}><span>{lv.name}</span><span>{lvlIdx===i?'▶':'Play'}</span></button>))}<button onClick={()=>setModal('none')} style={{padding:'7px',borderRadius:'7px',border:'none',background:'#1e293b',color:'#fff'}}>Close</button></div>)}{modal === 'shop' && (
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(9,13,22,0.92)', padding: '16px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '8px' }}>
+          <div style={{ position: 'absolute', inset: 0, background: 'rgba(9,13,22,0.92)', padding: '16px', display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', overflowY: 'auto', paddingTop: 28, paddingBottom: 28, gap: '8px' }}>
             <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#38bdf8', textAlign: 'center' }}>🚀 ORBIT SKINS (💎 {gems})</div>
             {SKINS.map((sk, i) => {
               const owned = unlocked.includes(i);
@@ -401,7 +401,7 @@ export const Game: React.FC = () => {
           </div>
         )}
         {modal === 'rank' && (
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(9,13,22,0.92)', padding: '16px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '8px' }}>
+          <div style={{ position: 'absolute', inset: 0, background: 'rgba(9,13,22,0.92)', padding: '16px', display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', overflowY: 'auto', paddingTop: 28, paddingBottom: 28, gap: '8px' }}>
             <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#facc15', textAlign: 'center' }}>🏆 DAILY REDIS LEADERBOARD</div>
             {[{ u: 'u/OrbitMaster', s: 42 }, { u: 'u/GravityKing', s: 33 }, { u: 'u/You (Live)', s: stars }].sort((a, b) => b.s - a.s).map((r, i) => (
               <div key={i} style={{ display: 'flex', justifyContent: 'space-between', background: '#0f172a', padding: '10px', borderRadius: '10px' }}><span>#{i + 1} {r.u}</span><span style={{ color: '#facc15', fontWeight: 'bold' }}>⭐ {r.s}</span></div>
